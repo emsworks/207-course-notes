@@ -18,14 +18,19 @@ public class FirstLetters {
      * Given a string of words separated by single spaces, returns a new string
      * made of the first character of each word, in order. You may assume the
      * input contains at least one word.
-     *
+     * <p>
      * Example: {@code firstLetters("Good Morning")} returns {@code "GM"}.
      *
      * @param words a non-empty string of words separated by single spaces
      * @return the first character of each word, concatenated
      */
     public static String firstLetters(String words) {
-        // TODO: complete
-        return "";
+        String[] allWords = words.split("\\s+");
+        StringBuilder s1 = new StringBuilder();
+        for (int i = 0; i <= (allWords.length) - 1; i++) {
+            s1.append(allWords[i].charAt(0));
+        }
+        return s1.toString();
     }
 }
+

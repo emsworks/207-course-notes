@@ -29,7 +29,6 @@ public class Aliasing {
         System.out.println("original stays:        " + Arrays.toString(original));
         System.out.println("copy (new array):      " + Arrays.toString(copy));
     }
-
     /**
      * Adds {@code amount} to every element of {@code arr}, modifying {@code arr}
      * in place. Returns nothing: because {@code arr} is a reference, the caller
@@ -40,6 +39,9 @@ public class Aliasing {
      */
     public static void addInPlace(int[] arr, int amount) {
         // TODO: complete
+        for(int i=0;i<=(arr.length)-1;i++){
+            arr[i] += amount;
+        }
     }
 
     /**
@@ -52,6 +54,10 @@ public class Aliasing {
      */
     public static int[] addCopy(int[] arr, int amount) {
         // TODO: complete
-        return new int[1];
+        int[] newStuff = new int[arr.length];
+        for(int i=0;i<=(arr.length)-1;i++){
+            newStuff[i] = arr[i] + amount;
+        }
+        return newStuff;
     }
 }

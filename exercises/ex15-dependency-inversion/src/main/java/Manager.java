@@ -30,18 +30,17 @@ public class Manager {
 
   // TODO: the type of this field is the problem — it names a concrete class
   //       rather than the abstraction. Change it to IWorker.
-  private Worker worker;
+  private IWorker worker;                 // was: Worker
+
+  public void setWorker(IWorker worker) {
+    this.worker = worker;                 // was: new Worker()
+  }
 
   /**
    * Sets the worker that this manager manages.
    *
    * @param worker the worker to manage
-   */
-  public void setWorker(IWorker worker) {
-    // TODO: store the worker that was passed in, instead of ignoring it and
-    //       hard-coding a new Worker.
-    this.worker = new Worker();
-  }
+
 
   /**
    * Manages the current worker by telling them to do their work.
