@@ -3,22 +3,8 @@ skinparam dpi 150
 skinparam classAttributeIconSize 0
 hide empty members
 
-' Your task (Chapter 8, Question 1): draw the UML class diagram for the library
-' specification — items, books, DVDs, reference-only items, members, librarians,
-' and holds.
-'
-' Define each type as a box, then connect them with the right arrows. One box
-' (Item) is filled in as an example — decide on the rest yourself. There is more
-' than one defensible answer.
-'
-' PlantUML cheat-sheet:
-'   interface Name { + method() : Type }
-'   abstract class Name { # field : Type }
-'   class Name { - field : Type }
-'   Parent    <|-- Child    ' generalization: Child extends Parent
-'   Interface <|.. Class    ' realization:    Class implements Interface
-' (Putting the parent/interface on the LEFT of the arrow keeps it on top, which
-'  is the convention used in these notes.)
+' Chapter 8, Question 1 — one defensible design for the library specification.
+' The original Item box and the starter-file formatting are preserved.
 
 abstract class Item {
   - title : String
@@ -27,19 +13,91 @@ abstract class Item {
   + getCatalogueNumber() : String
 }
 
-' TODO: add boxes for Book and DVD. What differs between them — a whole class,
-'       or just the value of a loan-period field?
+' Books and DVDs share borrowing behaviour, but have different loan periods.
+' Put that shared state/behaviour in an intermediate abstract class.
+abstract class BorrowableItem {
+  - loanPeriod : Duration
+  - onLoan : Boolean
+  + borrow() : void
+  + returnItem() : void
+  + isOnLoan() : Boolean
+}
 
-' TODO: reference-only items cannot be borrowed at all. Decide how to say that
-'       in the diagram: a subclass, or an interface (e.g. "Borrowable") that
-'       only some items realize?
+class Book
+class DVD
+class ReferenceOnlyItem
 
-' TODO: add Member and Librarian. What do they have in common? Add the common
-'       supertype if you think one is warranted.
+' A member can sign in and place holds; the late fee is stored with the member.
+class Member {
+  - memberNumber : String
+  - lateFee : Money
+  + logIn(memberNumber : String) : Boolean
+  + placeHold(item : BorrowableItem) : Hold
+}
 
-' TODO: add whatever represents a hold, and connect it to the classes that need
-'       to know about it.
+' The specification gives Librarian no state/behaviour in common with Member,
+' so this design does not invent a shared Person/User supertype.
+class Librarian {
+  + addItem(item : Item, catalogue : Catalogue) : void
+  + waiveLateFee(member : Member) : void
+}
 
-' TODO: add the arrows between all of your types.
+' The catalogue is the persistent place where items are recorded.
+class Catalogue {
+  + addItem(item : Item) : void
+  + findItem(catalogueNumber : String) : Item
+}
+
+' A Hold records the relationship between the member requesting an item
+' and the borrowable item that is currently on loan.
+class Hold
+
+' Every catalogue number is unique (as required by the specification).
+note right of Item
+  {catalogueNumber is unique}
+end note
+
+' Generalization: every borrowable item and every reference-only item is an Item.
+Item <|-- BorrowableItem
+Item <|-- ReferenceOnlyItem
+BorrowableItem <|-- Book
+BorrowableItem <|-- DVD
+
+' The catalogue contains the items it lists.
+Catalogue "1" o-- "0..*" Item : catalogues
+
+' Librarian.addItem(item, catalogue) expresses the librarian/catalogue collaboration.
+
+' Each hold belongs to exactly one member and concerns exactly one borrowable item.
+' A member/item can be associated with multiple holds over time.
+Member "1" -- "0..*" Hold : places
+BorrowableItem "1" -- "0..*" Hold : is held through
+
+' The loan periods are specification values, not separate behaviours:
+' Book = three weeks; DVD = one week.
+note right of Book
+  loanPeriod = 3 weeks
+end note
+
+note right of DVD
+  loanPeriod = 1 week
+end note
+
+note bottom of ReferenceOnlyItem
+  Reference-only items are not BorrowableItems,
+  so they cannot be borrowed or placed on hold.
+end note
+
+note bottom of Member
+  Member and Librarian are kept separate because
+  the specification identifies no shared fields
+  or operations for a useful common supertype.
+end note
+
+note bottom of Hold
+  A Hold is linked to the Member so it remains
+  findable through that member, and to the item
+  whose on-loan status caused the hold to be placed.
+end note
 
 @enduml
